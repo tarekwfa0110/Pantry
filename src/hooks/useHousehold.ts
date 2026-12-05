@@ -11,11 +11,26 @@ const byName = (a: CatalogItem, b: CatalogItem) => a.name.localeCompare(b.name);
 const byOrder = (a: Entry, b: Entry) => a.sort_order - b.sort_order;
 
 async function uploadImage(uri: string, householdId: string) {
-  const body = await (await fetch(uri)).arrayBuffer();
-  const path = `${householdId}/${randomUUID()}.jpg`;
+  const response = await fetch(uri);
+  if (!response.ok) throw new Error('Could not download the selected image.');
+  const contentType = response.headers.get('content-type')?.split(';')[0].toLowerCase();
+  const extensions: Record<string, string> = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'image/gif': 'gif',
+  };
+  if (!contentType || !extensions[contentType]) {
+    throw new Error('The selected file is not a supported image (JPEG, PNG, WebP, or GIF).');
+  }
+  const body = await response.arrayBuffer();
+  if (body.byteLength === 0 || body.byteLength > 8 * 1024 * 1024) {
+    throw new Error('Images must be smaller than 8 MB.');
+  }
+  const path = `${householdId}/${randomUUID()}.${extensions[contentType]}`;
   const { error } = await supabase.storage
     .from('item-images')
-    .upload(path, body, { contentType: 'image/jpeg' });
+    .upload(path, body, { contentType, upsert: false });
   if (error) throw error;
   return supabase.storage.from('item-images').getPublicUrl(path).data.publicUrl;
 }
@@ -125,7 +140,12 @@ export function useHousehold(householdId: string) {
 
   const saveItem = async (draft: ItemDraft) => {
     const image_url = draft.photo ? await uploadImage(draft.photo, householdId) : draft.image_url;
-    const values = { name: draft.name, quantity: draft.quantity, image_url };
+    const values = {
+      name: draft.name,
+      quantity: draft.quantity,
+      image_url,
+      image_attribution: draft.photo ? draft.image_attribution ?? null : draft.image_attribution ?? null,
+    };
     if (draft.id) {
       setCatalog((cs) => cs.map((c) => (c.id === draft.id ? { ...c, ...values } : c)));
       enqueue({ table: 'catalog_items', action: 'update', id: draft.id, values });
