@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -28,7 +29,7 @@ export function Onboarding({ onDone }: Props) {
       mode === 'create'
         ? await supabase.rpc('create_household', { dname, hname: value.trim() })
         : await supabase.rpc('join_household', { dname, code: value.trim().toLowerCase() });
-    if (error) return import('react-native').then(({ Alert }) => Alert.alert(error.message));
+    if (error) return Alert.alert(error.message);
     onDone();
   };
 
