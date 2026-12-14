@@ -44,23 +44,27 @@ function scoreImage(image: OpenverseImage, query: string) {
   const queryTokens = tokens(query);
   const title = normalize(image.title ?? '');
   const tags = (image.tags ?? []).map((tag) => normalize(tag.name ?? '')).filter(Boolean);
-  const searchable = [title, ...tags].join(' ');
+  const titleTokens = tokens(title);
   const matchedFields = new Set((image.fields_matched ?? []).map((field) => field.toLowerCase()));
 
   const titleExact = title === normalizedQuery;
   const titlePhrase = Boolean(normalizedQuery && title.includes(normalizedQuery));
   const titleCoverage = queryTokens.length
-    ? queryTokens.filter((token) => tokens(title).includes(token)).length / queryTokens.length
+    ? queryTokens.filter((token) => titleTokens.includes(token)).length / queryTokens.length
     : 0;
   const tagCoverage = queryTokens.length
     ? queryTokens.filter((token) => tags.some((tag) => tokens(tag).includes(token))).length / queryTokens.length
     : 0;
+  const combinedCoverage = queryTokens.length
+    ? queryTokens.filter((token) =>
+        titleTokens.includes(token) || tags.some((tag) => tokens(tag).includes(token)),
+      ).length / queryTokens.length
+    : 0;
 
-  // Openverse already performs full-text matching. These signals rerank its
-  // candidates without assuming that every language has an English alias.
-  if (!matchedFields.size && !searchable.includes(normalizedQuery) && titleCoverage === 0 && tagCoverage === 0) {
-    return -1;
-  }
+  // Openverse's multi-word tag search can match only one word. Require most
+  // of the user's query to appear in the title or tags to avoid loose matches.
+  const minimumCoverage = queryTokens.length > 1 ? 0.66 : 1;
+  if (combinedCoverage < minimumCoverage) return -1;
 
   let score = 0;
   if (titleExact) score += 12;
@@ -69,7 +73,6 @@ function scoreImage(image: OpenverseImage, query: string) {
   score += tagCoverage * 4;
   if (matchedFields.has('title')) score += 2;
   if (matchedFields.has('tags')) score += 1.5;
-  if (matchedFields.has('description')) score += 0.5;
 
   // Keep both photographs and illustrations. Relevance matters more than
   // the media style, with a slight preference for ordinary photos on ties.
