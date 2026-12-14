@@ -67,7 +67,7 @@ function rankImage(image: OpenverseImage, terms: string[]) {
   const tags = (image.tags ?? []).map((tag) => normalize(tag.name ?? '')).join(' ');
   if (!title && !tags) return -1;
   if (EXCLUDED_TITLE_TERMS.some((term) => title.includes(term))) return -1;
-  if (title.length > 90 || (/[\\u0600-\\u06FF]/.test(title) && title.split(' ').length > 5)) return -1;
+  if (title.length > 90 || (/[\u0600-\u06FF]/.test(title) && title.split(' ').length > 5)) return -1;
 
   const titleMatch = matchesTerm(title, terms);
   const tagMatch = matchesTerm(tags, terms);
