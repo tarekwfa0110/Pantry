@@ -100,7 +100,7 @@ Deno.serve(async (req: Request) => {
 
     const normalizedQuery = normalize(query);
     const terms = SEARCH_ALIASES[normalizedQuery] ?? [query];
-    const searchQuery = terms.join(' ');
+    const searchQuery = terms[0];
     const params = new URLSearchParams({
       q: searchQuery,
       page_size: '40',
