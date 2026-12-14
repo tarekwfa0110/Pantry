@@ -58,7 +58,7 @@ function matchesTerm(value: string, terms: string[]) {
   const normalized = normalize(value);
   return terms.some((term) => {
     const needle = normalize(term);
-    return normalized.split(' ').some((word) => word === needle || (needle.length > 4 && word.startsWith(needle.slice(0, -1))));
+    return normalized.includes(needle) || normalized.split(' ').some((word) => word === needle || (needle.length > 4 && word.startsWith(needle.slice(0, -1))));
   });
 }
 
