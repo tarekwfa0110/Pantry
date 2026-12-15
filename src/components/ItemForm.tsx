@@ -155,14 +155,14 @@ export function ItemForm({ item, onSave, onDelete, onClose }: Props) {
                   <Pressable key={result.id} style={[styles.result, selected && styles.resultSelected]} onPress={() => chooseImage(result)}>
                     <Image source={{ uri: result.thumbnail }} contentFit="cover" style={styles.thumbnail} />
                     <Text numberOfLines={2} style={styles.resultTitle}>{result.title || 'Untitled image'}</Text>
-                    <Text numberOfLines={1} style={styles.resultMeta}>{result.license || 'License not specified'}</Text>
+                    <Text numberOfLines={1} style={styles.resultMeta}>{result.category === 'illustration' ? 'Illustration' : result.category === 'digitized_artwork' ? 'Artwork' : 'Photo'} · {result.license || 'License not specified'}</Text>
                     {selected && <Text style={styles.selectedText}>Selected</Text>}
                   </Pressable>
                 );
               })}
             </ScrollView>
           )}
-          <Text style={styles.searchNote}>Images from Openverse. Check the license and attribution before reuse.</Text>
+          <Text style={styles.searchNote}>Photos and illustrations from Openverse. Results are ranked by text relevance and image quality; check the license and attribution before reuse.</Text>
         </View>
       )}
 

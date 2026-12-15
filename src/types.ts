@@ -47,4 +47,5 @@ export type ImageSearchResult = {
   license_url: string | null;
   width: number | null;
   height: number | null;
+  category: 'photograph' | 'illustration' | 'digitized_artwork' | string;
 };

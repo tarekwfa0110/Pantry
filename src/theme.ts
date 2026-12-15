@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+﻿import { useMemo } from 'react';
 import { Platform, useColorScheme } from 'react-native';
 
 const light = {
@@ -35,6 +35,7 @@ export type Palette = typeof light;
 
 export const fonts = {
   display: Platform.select({ ios: 'Georgia', default: 'serif' }),
+  mono: Platform.select({ ios: 'Menlo', default: 'monospace' }),
 };
 
 export const radius = { card: 18, pill: 999, sheet: 28 };

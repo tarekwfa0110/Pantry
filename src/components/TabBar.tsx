@@ -4,12 +4,13 @@ import { BORDER, useStyles, type Palette } from '../theme';
 
 export const TAB_HEIGHT = 62;
 
-type Tab = 'shopping' | 'catalog';
+type Tab = 'shopping' | 'catalog' | 'settings';
 type Props = { tab: Tab; onChange: (tab: Tab) => void };
 
 const TABS = [
-  { key: 'shopping', label: 'Shopping List' },
+  { key: 'shopping', label: 'List' },
   { key: 'catalog', label: 'Your Items' },
+  { key: 'settings', label: 'Settings' },
 ] as const;
 
 export function TabBar({ tab, onChange }: Props) {
@@ -21,7 +22,13 @@ export function TabBar({ tab, onChange }: Props) {
       {TABS.map((t) => {
         const active = tab === t.key;
         return (
-          <Pressable key={t.key} onPress={() => onChange(t.key)} style={styles.tab}>
+          <Pressable
+            key={t.key}
+            onPress={() => onChange(t.key)}
+            style={styles.tab}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+          >
             <Text style={[styles.label, active && styles.active]}>{t.label}</Text>
             {active && <View style={styles.underline} />}
           </Pressable>
@@ -37,10 +44,10 @@ const makeStyles = (c: Palette) =>
       flexDirection: 'row',
       backgroundColor: c.surface,
       borderTopWidth: BORDER,
-      borderColor: c.outline,
+      borderColor: c.hairline,
     },
-    tab: { flex: 1, alignItems: 'center', paddingTop: 14 },
-    label: { fontSize: 15, fontWeight: '500', color: c.inkSoft },
+    tab: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 5 },
+    label: { fontSize: 13, fontWeight: '500', color: c.inkSoft },
     active: { color: c.ink, fontWeight: '700' },
-    underline: { marginTop: 6, width: 28, height: 3, borderRadius: 2, backgroundColor: c.accent },
+    underline: { marginTop: 7, width: 24, height: 3, borderRadius: 2, backgroundColor: c.accent },
   });
