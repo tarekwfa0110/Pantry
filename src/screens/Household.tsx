@@ -9,10 +9,11 @@ import type { Membership } from '../hooks/useSession';
 import { supabase } from '../lib/supabase';
 import { BORDER, useStyles, type Palette, fonts } from '../theme';
 import { CatalogScreen } from './CatalogScreen';
+import { SettingsScreen } from './SettingsScreen';
 import { ShoppingScreen } from './ShoppingScreen';
 
 type Props = { membership: Membership; onChanged: () => void };
-type Tab = 'shopping' | 'catalog';
+type Tab = 'shopping' | 'catalog' | 'settings';
 
 export function Household({ membership, onChanged }: Props) {
   const styles = useStyles(makeStyles);
@@ -40,7 +41,7 @@ export function Household({ membership, onChanged }: Props) {
   return (
     <View style={styles.screen}>
       <View style={styles.content}>
-        {onShopping ? (
+        {tab === 'shopping' ? (
           <ShoppingScreen
             householdName={name}
             catalog={data.catalog}
@@ -50,12 +51,16 @@ export function Household({ membership, onChanged }: Props) {
             removeEntry={data.removeEntry}
             reorder={data.reorder}
           />
-        ) : (
+        ) : tab === 'catalog' ? (
           <CatalogScreen
             householdName={name}
             catalog={data.catalog}
             saveItem={data.saveItem}
             deleteItem={data.deleteItem}
+          />
+        ) : (
+          <SettingsScreen
+            householdName={name}
             inviteCode={inviteCode}
             isOwner={isOwner}
             onRotateCode={confirmRotate}

@@ -25,6 +25,7 @@ create table catalog_items (
   name text not null,
   quantity int not null default 1,
   image_url text,
+  image_attribution jsonb,
   created_at timestamptz not null default now()
 );
 
