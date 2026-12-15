@@ -22,7 +22,13 @@ export function TabBar({ tab, onChange }: Props) {
       {TABS.map((t) => {
         const active = tab === t.key;
         return (
-          <Pressable key={t.key} onPress={() => onChange(t.key)} style={styles.tab}>
+          <Pressable
+            key={t.key}
+            onPress={() => onChange(t.key)}
+            style={styles.tab}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+          >
             <Text style={[styles.label, active && styles.active]}>{t.label}</Text>
             {active && <View style={styles.underline} />}
           </Pressable>

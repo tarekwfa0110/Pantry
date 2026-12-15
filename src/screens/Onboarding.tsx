@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -18,17 +18,25 @@ type Mode = 'create' | 'join';
 
 export function Onboarding({ onDone }: Props) {
   const styles = useStyles(makeStyles);
+  const inviteCodeRef = useRef<ComponentRef<typeof TextInput>>(null);
   const [mode, setMode] = useState<Mode>('create');
   const [yourName, setYourName] = useState('');
   const [value, setValue] = useState('');
 
   const submit = async () => {
     const dname = yourName.trim();
-    if (!dname || !value.trim()) return;
+    const trimmedValue = value.trim();
+    const missing: string[] = [];
+    if (!dname) missing.push('Your name');
+    if (!trimmedValue) missing.push(mode === 'create' ? 'Household name' : 'Invite code');
+    if (missing.length > 0) {
+      Alert.alert('Missing information', `Please enter: ${missing.join(' and ')}.`);
+      return;
+    }
     const { error } =
       mode === 'create'
-        ? await supabase.rpc('create_household', { dname, hname: value.trim() })
-        : await supabase.rpc('join_household', { dname, code: value.trim().toLowerCase() });
+        ? await supabase.rpc('create_household', { dname, hname: trimmedValue })
+        : await supabase.rpc('join_household', { dname, code: trimmedValue.toLowerCase() });
     if (error) return Alert.alert(error.message);
     onDone();
   };
@@ -66,10 +74,13 @@ export function Onboarding({ onDone }: Props) {
             placeholder="e.g. Sam"
             placeholderTextColor={styles.placeholder.color}
             returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => inviteCodeRef.current?.focus()}
           />
 
           <Text style={styles.label}>{mode === 'create' ? 'Household name' : 'Invite code'}</Text>
           <TextInput
+            ref={inviteCodeRef}
             style={styles.input}
             value={value}
             onChangeText={setValue}

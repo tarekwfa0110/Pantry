@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { BORDER, fonts, radius, useStyles, type Palette } from '../theme';
 
@@ -24,7 +24,7 @@ export function SettingsScreen({ householdName, inviteCode, isOwner, onRotateCod
     Share.share({ message: `Join "${householdName}" on Pantry with invite code ${inviteCode}` });
 
   return (
-    <View style={styles.screen}>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Text style={styles.kicker}>Your household</Text>
       <Text style={styles.title}>Settings</Text>
       <Text style={styles.subtitle}>Manage your home and invite the people you share it with.</Text>
@@ -55,13 +55,14 @@ export function SettingsScreen({ householdName, inviteCode, isOwner, onRotateCod
           </Pressable>
         )}
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    screen: { flex: 1, paddingHorizontal: 22, paddingTop: 24, backgroundColor: c.bg },
+    screen: { flex: 1, backgroundColor: c.bg },
+    content: { flexGrow: 1, paddingHorizontal: 22, paddingTop: 24, paddingBottom: 32 },
     kicker: { fontSize: 12, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', color: c.inkSoft },
     title: { fontFamily: fonts.display, fontSize: 36, color: c.ink, marginTop: 4 },
     subtitle: { fontSize: 15, lineHeight: 22, color: c.inkSoft, marginTop: 6, marginBottom: 24, maxWidth: 340 },
