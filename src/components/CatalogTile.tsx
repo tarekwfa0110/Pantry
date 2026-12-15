@@ -74,7 +74,7 @@ const makeStyles = (c: Palette) =>
       borderWidth: 1.5,
       borderColor: c.ink,
       borderRadius: 6,
-      backgroundColor: c.line,
+      backgroundColor: c.hairline,
     },
-    name: { marginTop: 6, fontFamily: fonts.serif, fontSize: 14, color: c.ink },
+    name: { marginTop: 6, fontFamily: fonts.display, fontSize: 14, color: c.ink },
   });
